@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examen — Sistemas Informáticos</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d1a;
+    --surface: #13132a;
+    --surface2: #1a1a3a;
+    --accent: #6c63ff;
+    --accent2: #00d4aa;
+    --text: #e8e8f0;
+    --muted: #8888aa;
+    --border: #2a2a4a;
+    --correct: #00d4aa;
+    --wrong: #ff5566;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+  .container { max-width: 760px; margin: 0 auto; }
+
+  /* PANTALLA INICIO */
+  #pantalla-inicio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 80vh;
+    text-align: center;
+    gap: 2rem;
+  }
+  .logo-icon {
+    width: 80px; height: 80px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 20px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px; margin: 0 auto 1.5rem;
+  }
+  h1 { font-size: 2rem; font-weight: 700; line-height: 1.2; }
+  h1 span { color: var(--accent2); }
+  .subtitulo { color: var(--muted); font-size: 1rem; margin-top: 0.5rem; }
+  .info-badges { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+  .badge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .badge strong { color: var(--accent2); }
+  .input-group { width: 100%; max-width: 400px; text-align: left; }
+  .input-group label {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .input-group input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    font-size: 16px;
+    font-family: 'Space Grotesk', sans-serif;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .input-group input:focus { border-color: var(--accent); }
+  .btn-start {
+    background: linear-gradient(135deg, var(--accent), #8b7cf6);
+    border: none;
+    border-radius: var(--radius);
+    padding: 16px 48px;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: 'Space Grotesk', sans-serif;
+    color: white;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    width: 100%;
+    max-width: 400px;
+  }
+  .btn-start:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-start:active { transform: scale(0.98); }
+
+  /* PANTALLA EXAMEN */
+  #pantalla-examen { display: none; }
+  .header-examen {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.5rem;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .header-examen .alumno-name { font-weight: 600; font-size: 15px; }
+  .progreso-wrap { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 200px; }
+  .barra-progreso { flex: 1; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .barra-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 3px;
+    transition: width 0.3s ease;
+  }
+  .progreso-text { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .seccion-titulo {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent2);
+    font-weight: 600;
+    margin-bottom: 1rem;
+    margin-top: 2.5rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .seccion-titulo::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .pregunta-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    transition: border-color 0.2s;
+  }
+  .pregunta-card:hover { border-color: var(--accent); }
+  .pregunta-num { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent); font-weight: 600; margin-bottom: 8px; }
+  .pregunta-texto { font-size: 15px; line-height: 1.6; margin-bottom: 1rem; color: var(--text); }
+  .opciones { display: flex; flex-direction: column; gap: 8px; }
+  .opcion-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 14px;
+  }
+  .opcion-label:hover { border-color: var(--accent); background: var(--surface2); }
+  .opcion-label input[type="radio"] { accent-color: var(--accent); width: 16px; height: 16px; flex-shrink: 0; }
+  .opcion-label.seleccionada { border-color: var(--accent); background: rgba(108,99,255,0.1); }
+  .vf-opciones { display: flex; gap: 8px; }
+  .vf-btn {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .vf-btn:hover { border-color: var(--accent); background: var(--surface2); }
+  .vf-btn.seleccionado { border-color: var(--accent); background: rgba(108,99,255,0.15); color: #a89dff; }
+  .btn-enviar {
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent2), #00a884);
+    border: none;
+    border-radius: var(--radius);
+    padding: 18px;
+    font-size: 17px;
+    font-weight: 700;
+    font-family: 'Space Grotesk', sans-serif;
+    color: #0d0d1a;
+    cursor: pointer;
+    margin-top: 2.5rem;
+    margin-bottom: 1rem;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .btn-enviar:hover { opacity: 0.9; transform: translateY(-1px); }
+  .advertencia { text-align: center; font-size: 12px; color: var(--muted); margin-bottom: 3rem; }
+
+  /* PANTALLA RESULTADO */
+  #pantalla-resultado { display: none; }
+  .resultado-header { text-align: center; padding: 3rem 1rem 2rem; }
+  .nota-circulo {
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    border: 4px solid var(--accent2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    background: var(--surface);
+  }
+  .nota-numero { font-size: 42px; font-weight: 700; color: var(--accent2); line-height: 1; font-family: 'JetBrains Mono', monospace; }
+  .nota-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .resultado-nombre { font-size: 22px; font-weight: 600; margin-bottom: 0.5rem; }
+  .resultado-sub { color: var(--muted); font-size: 14px; }
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 1.5rem 0; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; text-align: center; }
+  .stat-num { font-size: 28px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .stat-num.correctas { color: var(--correct); }
+  .stat-num.incorrectas { color: var(--wrong); }
+  .stat-num.total { color: var(--accent); }
+  .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .btn-pdf {
+    width: 100%;
+    background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+    border: none;
+    border-radius: var(--radius);
+    padding: 16px;
+    font-size: 16px;
+    font-weight: 700;
+    font-family: 'Space Grotesk', sans-serif;
+    color: white;
+    cursor: pointer;
+    margin-top: 1rem;
+    transition: opacity 0.2s;
+  }
+  .btn-pdf:hover { opacity: 0.9; }
+  .instruccion-pdf {
+    background: var(--surface);
+    border: 1px solid #ff6b6b44;
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin-top: 1rem;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .instruccion-pdf strong { color: var(--text); }
+  .detalle-titulo {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 2rem 0 1rem;
+  }
+  .resp-item {
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 8px;
+    border-left: 3px solid transparent;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .resp-item.ok { border-left-color: var(--correct); }
+  .resp-item.mal { border-left-color: var(--wrong); }
+  .resp-item .rp-num { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); }
+  .resp-item .rp-q { margin: 4px 0; }
+  .resp-item .rp-tu { font-size: 13px; }
+  .resp-item .rp-tu.ok { color: var(--correct); }
+  .resp-item .rp-tu.mal { color: var(--wrong); }
+  .resp-item .rp-correcta { font-size: 13px; color: var(--correct); }
+  .estado-envio {
+    text-align: center;
+    padding: 12px;
+    border-radius: 8px;
+    margin-top: 1rem;
+    font-size: 14px;
+  }
+  .estado-envio.enviando { background: rgba(108,99,255,0.15); color: var(--accent); }
+  .estado-envio.ok { background: rgba(0,212,170,0.15); color: var(--correct); }
+  .estado-envio.error { background: rgba(255,85,102,0.15); color: var(--wrong); }
+
+  /* INSTRUCCIONES GOOGLE SHEETS */
+  .setup-box {
+    background: var(--surface);
+    border: 1px solid #6c63ff44;
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-top: 1.5rem;
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--muted);
+  }
+  .setup-box h3 { color: var(--accent2); font-size: 14px; margin-bottom: 0.75rem; }
+  .setup-box code {
+    background: #0d0d1a;
+    color: var(--accent);
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+  }
+  .setup-box ol { padding-left: 1.2rem; }
+  .setup-box li { margin-bottom: 0.4rem; }
+
+  @media print {
+    body { background: white !important; color: black !important; padding: 1rem; }
+    #pantalla-inicio, #pantalla-examen { display: none !important; }
+    #pantalla-resultado { display: block !important; }
+    .btn-pdf, .instruccion-pdf, .btn-enviar, .setup-box { display: none !important; }
+    .nota-circulo { border-color: #333 !important; background: #f5f5f5 !important; }
+    .nota-numero { color: #111 !important; }
+    .resultado-nombre, .resultado-sub { color: #333 !important; }
+    .stat-card { background: #f5f5f5 !important; border-color: #ccc !important; }
+    .stat-num.correctas { color: green !important; }
+    .stat-num.incorrectas { color: red !important; }
+    .stat-num.total { color: #333 !important; }
+    .stat-lbl { color: #555 !important; }
+    .detalle-titulo { color: #555 !important; }
+    .resp-item { background: #fafafa !important; color: #111 !important; }
+    .resp-item.ok { border-left-color: green !important; }
+    .resp-item.mal { border-left-color: red !important; }
+    .resp-item .rp-num { color: #777 !important; }
+    .resp-item .rp-tu.ok { color: green !important; }
+    .resp-item .rp-tu.mal { color: red !important; }
+    .resp-item .rp-correcta { color: green !important; }
+    .estado-envio { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- ===== PANTALLA INICIO ===== -->
+<div id="pantalla-inicio">
+  <div>
+    <div class="logo-icon">💻</div>
+    <h1>Examen de<br><span>Sistemas Informáticos</span></h1>
+    <p class="subtitulo">Redes · HTML · Herramientas digitales</p>
+  </div>
+  <div class="info-badges">
+    <div class="badge"><strong>40</strong> preguntas</div>
+    <div class="badge"><strong>Opción múltiple</strong> y V/F</div>
+    <div class="badge">Nota inmediata</div>
+  </div>
+  <div class="input-group">
+    <label>Tu nombre completo</label>
+    <input type="text" id="nombre-alumno" placeholder="Ej: Juan Pérez Mamani" autocomplete="off" />
+  </div>
+  <button class="btn-start" onclick="iniciarExamen()">Comenzar examen →</button>
+
+    </code>
+  </div>
+</div>
+
+<!-- ===== PANTALLA EXAMEN ===== -->
+<div id="pantalla-examen">
+  <div class="header-examen">
+    <span class="alumno-name" id="display-nombre"></span>
+    <div class="progreso-wrap">
+      <div class="barra-progreso"><div class="barra-fill" id="barra" style="width:0%"></div></div>
+      <span class="progreso-text" id="progreso-text">0 / 40</span>
+    </div>
+  </div>
+  <div id="preguntas-container"></div>
+  <button class="btn-enviar" onclick="enviarExamen()">Entregar examen y ver nota ✓</button>
+  <p class="advertencia">Al entregar, tu resultado se enviará automáticamente al registro del profesor.</p>
+</div>
+
+<!-- ===== PANTALLA RESULTADO ===== -->
+<div id="pantalla-resultado">
+  <div class="resultado-header">
+    <div class="nota-circulo">
+      <div class="nota-numero" id="res-nota">0%</div>
+      <div class="nota-label">tu nota</div>
+    </div>
+    <div class="resultado-nombre" id="res-nombre"></div>
+    <div class="resultado-sub" id="res-sub"></div>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-num correctas" id="res-correctas">0</div><div class="stat-lbl">Correctas</div></div>
+    <div class="stat-card"><div class="stat-num incorrectas" id="res-incorrectas">0</div><div class="stat-lbl">Incorrectas</div></div>
+    <div class="stat-card"><div class="stat-num total">40</div><div class="stat-lbl">Total</div></div>
+  </div>
+  <div id="estado-envio-box"></div>
+  <button class="btn-pdf" onclick="exportarPDF()">📄 Guardar PDF para enviar al profesor</button>
+  <div class="instruccion-pdf">
+    <strong>Instrucciones:</strong> Al hacer clic se abrirá la ventana de impresión. Selecciona <strong>"Guardar como PDF"</strong> como destino. Luego envía ese PDF al WhatsApp del profesor.
+  </div>
+  <div class="detalle-titulo">Revisión de respuestas</div>
+  <div id="detalle-respuestas"></div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+// =============================================
+//  IMPORTANTE: Pega aquí la URL de tu Apps Script
+// =============================================
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbyKo3bEHNnWMBwYV135F1SM1hnUulkecRIY6nD-VnjKRaNRQi8IeTmjUV8SGVMp-pe3Zg/exec";
+
+// =============================================
+//  BANCO DE PREGUNTAS (40 preguntas)
+// =============================================
+const preguntas = [
+  // === REDES DE COMPUTADORAS ===
+  { sec:"Redes de computadoras", tipo:"mc", p:"¿Qué significa LAN?", ops:["Local Area Network","Large Area Node","Long Access Network","Link Area Net"], r:0 },
+  { sec:"Redes de computadoras", tipo:"mc", p:"¿Qué significa WAN?", ops:["Wide Area Network","Wireless Access Node","Web Area Net","Wide Access Network"], r:0 },
+  { sec:"Redes de computadoras", tipo:"mc", p:"¿Qué significa MAN?", ops:["Metropolitan Area Network","Main Area Node","Managed Access Network","Multiple Area Net"], r:0 },
+  { sec:"Redes de computadoras", tipo:"mc", p:"¿Cuál es la diferencia principal entre LAN y WAN?", ops:["LAN es local y WAN cubre grandes distancias","LAN es más rápida siempre","WAN es solo para empresas","No hay diferencia"], r:0 },
+  { sec:"Redes de computadoras", tipo:"vf", p:"Una red LAN puede cubrir todo un país.", r:"F" },
+  { sec:"Redes de computadoras", tipo:"mc", p:"¿Qué dispositivo conecta redes y dirige el tráfico de datos?", ops:["Router","Monitor","Teclado","Impresora"], r:0 },
+  { sec:"Redes de computadoras", tipo:"mc", p:"¿Qué es una red inalámbrica?", ops:["Una red que transmite datos sin cables usando señales de radio","Una red que usa cables de fibra óptica","Una red solo para celulares","Una red sin internet"], r:0 },
+  { sec:"Redes de computadoras", tipo:"vf", p:"El Wi-Fi es un ejemplo de red inalámbrica.", r:"V" },
+  { sec:"Redes de computadoras", tipo:"mc", p:"¿Qué dispositivo emite la señal Wi-Fi en una red inalámbrica?", ops:["Access point o router inalámbrico","El cable ethernet","La tarjeta de video","El disco duro"], r:0 },
+  { sec:"Redes de computadoras", tipo:"mc", p:"¿Cuál de estas es una ventaja de las redes inalámbricas?", ops:["Movilidad sin cables","Mayor seguridad que las cableadas","Velocidad siempre superior","No sufren interferencias"], r:0 },
+  // === PACKET TRACER ===
+  { sec:"Packet Tracer", tipo:"mc", p:"¿Qué es Cisco Packet Tracer?", ops:["Un simulador de redes de computadoras","Un antivirus","Un editor de texto","Un sistema operativo"], r:0 },
+  { sec:"Packet Tracer", tipo:"mc", p:"¿Quién desarrolla Packet Tracer?", ops:["Cisco","Microsoft","Google","Apple"], r:0 },
+  { sec:"Packet Tracer", tipo:"vf", p:"En Packet Tracer puedes simular redes sin necesidad de equipos físicos.", r:"V" },
+  { sec:"Packet Tracer", tipo:"mc", p:"¿Para qué sirve principalmente Packet Tracer?", ops:["Diseñar y simular redes para aprender","Editar videos","Crear páginas web","Diseñar logos"], r:0 },
+  { sec:"Packet Tracer", tipo:"vf", p:"Packet Tracer solo puede simular computadoras de escritorio.", r:"F" },
+  // === HTML ===
+  { sec:"HTML — Estructura y etiquetas", tipo:"mc", p:"¿Qué significa HTML?", ops:["HyperText Markup Language","High Transfer Markup Link","HyperText Main Language","Home Tool Markup Language"], r:0 },
+  { sec:"HTML — Estructura y etiquetas", tipo:"mc", p:"¿Para qué sirve la etiqueta &lt;p&gt; en HTML?", ops:["Definir un párrafo de texto","Crear un enlace","Insertar una imagen","Hacer una lista"], r:0 },
+  { sec:"HTML — Estructura y etiquetas", tipo:"mc", p:"¿Qué etiqueta se usa para el título principal de una página?", ops:["&lt;h1&gt;","&lt;title&gt;","&lt;header&gt;","&lt;p&gt;"], r:0 },
+  { sec:"HTML — Estructura y etiquetas", tipo:"mc", p:"¿Para qué sirve la etiqueta &lt;img&gt;?", ops:["Insertar una imagen","Crear un párrafo","Hacer un enlace","Definir una tabla"], r:0 },
+  { sec:"HTML — Estructura y etiquetas", tipo:"mc", p:"¿Qué etiqueta crea un enlace (hipervínculo)?", ops:["&lt;a&gt;","&lt;link&gt;","&lt;href&gt;","&lt;url&gt;"], r:0 },
+  { sec:"HTML — Estructura y etiquetas", tipo:"vf", p:"La etiqueta &lt;br&gt; inserta un salto de línea en HTML.", r:"V" },
+  { sec:"HTML — Estructura y etiquetas", tipo:"mc", p:"¿Qué etiqueta define una lista no ordenada?", ops:["&lt;ul&gt;","&lt;ol&gt;","&lt;li&gt;","&lt;list&gt;"], r:0 },
+  { sec:"HTML — Estructura y etiquetas", tipo:"mc", p:"¿Qué etiqueta se usa para cada elemento de una lista?", ops:["&lt;li&gt;","&lt;ul&gt;","&lt;item&gt;","&lt;el&gt;"], r:0 },
+  { sec:"HTML — Estructura y etiquetas", tipo:"vf", p:"Todo documento HTML debe tener las etiquetas &lt;html&gt;, &lt;head&gt; y &lt;body&gt;.", r:"V" },
+  { sec:"HTML — Estructura y etiquetas", tipo:"mc", p:"¿Dónde se coloca el título de la pestaña del navegador en HTML?", ops:["Dentro de &lt;title&gt; en el &lt;head&gt;","Dentro de &lt;h1&gt; en el &lt;body&gt;","Dentro de &lt;header&gt;","Dentro de &lt;meta&gt;"], r:0 },
+  // === CSS ===
+  { sec:"CSS y estilos", tipo:"mc", p:"¿Para qué sirve CSS?", ops:["Dar estilo y diseño visual a páginas web","Crear lógica y funciones","Conectar bases de datos","Enviar correos electrónicos"], r:0 },
+  { sec:"CSS y estilos", tipo:"mc", p:"¿Qué significa CSS?", ops:["Cascading Style Sheets","Computer Style System","Creative Sheet Style","Cascading System Styles"], r:0 },
+  { sec:"CSS y estilos", tipo:"vf", p:"Con CSS puedes cambiar el color de fondo de una página web.", r:"V" },
+  { sec:"CSS y estilos", tipo:"mc", p:"¿Qué propiedad CSS cambia el color del texto?", ops:["color","font","text-style","background"], r:0 },
+  { sec:"CSS y estilos", tipo:"mc", p:"¿Qué propiedad CSS cambia el tamaño de la fuente?", ops:["font-size","text-size","font-weight","letter-size"], r:0 },
+  { sec:"CSS y estilos", tipo:"vf", p:"CSS y HTML son el mismo lenguaje.", r:"F" },
+  // === HERRAMIENTAS DIGITALES ===
+  { sec:"Herramientas digitales", tipo:"mc", p:"¿Para qué sirve GitHub?", ops:["Guardar y compartir código con control de versiones","Editar fotos","Crear videos","Hacer presentaciones"], r:0 },
+  { sec:"Herramientas digitales", tipo:"mc", p:"¿Qué es un repositorio en GitHub?", ops:["Una carpeta en la nube donde se guarda un proyecto","Un tipo de red LAN","Un lenguaje de programación","Un navegador web"], r:0 },
+  { sec:"Herramientas digitales", tipo:"vf", p:"GitHub permite trabajar en equipo sobre el mismo código.", r:"V" },
+  { sec:"Herramientas digitales", tipo:"mc", p:"¿Para qué sirve MIT App Inventor?", ops:["Crear aplicaciones móviles sin código complejo","Diseñar redes WAN","Editar videos","Crear bases de datos"], r:0 },
+  { sec:"Herramientas digitales", tipo:"mc", p:"¿Qué es un sistema operativo?", ops:["Software que administra los recursos del computador","Un tipo de red","Un lenguaje de programación","Un dispositivo de entrada"], r:0 },
+  { sec:"Herramientas digitales", tipo:"vf", p:"Windows y Linux son ejemplos de sistemas operativos.", r:"V" },
+  { sec:"Herramientas digitales", tipo:"mc", p:"¿Qué es el navegador web?", ops:["Programa para acceder a páginas de internet","Un tipo de impresora","Un lenguaje de marcado","Un dispositivo de red"], r:0 },
+  { sec:"Herramientas digitales", tipo:"mc", p:"¿Cuál de los siguientes es un navegador web?", ops:["Google Chrome","Microsoft Word","Packet Tracer","GitHub"], r:0 },
+  { sec:"Herramientas digitales", tipo:"vf", p:"JavaScript sirve para agregar interactividad a páginas web.", r:"V" },
+  { sec:"Herramientas digitales", tipo:"mc", p:"¿Qué es la nube (cloud) en informática?", ops:["Almacenamiento y servicios accesibles por internet","Un tipo de virus","El escritorio del computador","Una red LAN avanzada"], r:0 },
+  { sec:"Herramientas digitales", tipo:"mc", p:"¿Qué hace la tecla Ctrl+Z en la mayoría de programas?", ops:["Deshacer la última acción","Guardar el archivo","Cerrar la ventana","Copiar texto"], r:0 },
+];
+
+let nombreAlumno = "";
+let respuestas = {};
+
+// =============================================
+//  INICIO
+// =============================================
+function iniciarExamen() {
+  nombreAlumno = document.getElementById("nombre-alumno").value.trim();
+  if (!nombreAlumno) { alert("Por favor ingresa tu nombre completo."); return; }
+  document.getElementById("display-nombre").textContent = nombreAlumno;
+  document.getElementById("pantalla-inicio").style.display = "none";
+  document.getElementById("pantalla-examen").style.display = "block";
+  renderPreguntas();
+}
+
+// =============================================
+//  RENDERIZADO DE PREGUNTAS
+// =============================================
+function renderPreguntas() {
+  const container = document.getElementById("preguntas-container");
+  let html = "";
+  let secActual = "";
+  preguntas.forEach((q, i) => {
+    if (q.sec !== secActual) {
+      secActual = q.sec;
+      html += `<div class="seccion-titulo">${secActual}</div>`;
+    }
+    html += `<div class="pregunta-card" id="card-${i}">`;
+    html += `<div class="pregunta-num">Pregunta ${i+1} de 40</div>`;
+    html += `<div class="pregunta-texto">${q.p}</div>`;
+    if (q.tipo === "mc") {
+      html += `<div class="opciones">`;
+      q.ops.forEach((op, j) => {
+        html += `<label class="opcion-label" id="lbl-${i}-${j}" onclick="seleccionarMC(${i},${j})">
+          <input type="radio" name="q${i}" value="${j}"> ${op}
+        </label>`;
+      });
+      html += `</div>`;
+    } else {
+      html += `<div class="vf-opciones">
+        <button class="vf-btn" id="vf-${i}-V" onclick="seleccionarVF(${i},'V')">Verdadero</button>
+        <button class="vf-btn" id="vf-${i}-F" onclick="seleccionarVF(${i},'F')">Falso</button>
+      </div>`;
+    }
+    html += `</div>`;
+  });
+  container.innerHTML = html;
+}
+
+function seleccionarMC(qi, oi) {
+  document.querySelectorAll(`#card-${qi} .opcion-label`).forEach(l => l.classList.remove("seleccionada"));
+  document.getElementById(`lbl-${qi}-${oi}`).classList.add("seleccionada");
+  respuestas[qi] = oi;
+  actualizarProgreso();
+}
+
+function seleccionarVF(qi, val) {
+  ["V","F"].forEach(v => {
+    const btn = document.getElementById(`vf-${qi}-${v}`);
+    if (btn) btn.classList.toggle("seleccionado", v === val);
+  });
+  respuestas[qi] = val;
+  actualizarProgreso();
+}
+
+function actualizarProgreso() {
+  const n = Object.keys(respuestas).length;
+  document.getElementById("barra").style.width = Math.round((n/40)*100) + "%";
+  document.getElementById("progreso-text").textContent = `${n} / 40`;
+}
+
+// =============================================
+//  ENTREGA Y CORRECCIÓN
+// =============================================
+function enviarExamen() {
+  const sinResponder = preguntas.map((_,i) => i).filter(i => respuestas[i] === undefined);
+  if (sinResponder.length > 0) {
+    const ok = confirm(`Tienes ${sinResponder.length} pregunta(s) sin responder. ¿Deseas entregar igual?`);
+    if (!ok) return;
+  }
+
+  let correctas = 0;
+  const detalles = [];
+  preguntas.forEach((q, i) => {
+    const resp = respuestas[i];
+    let esCorrecta = false;
+    let tuRespuesta = "Sin responder";
+    let respCorrecta = "";
+    if (q.tipo === "mc") {
+      respCorrecta = q.ops[q.r];
+      if (resp !== undefined) {
+        tuRespuesta = q.ops[resp];
+        esCorrecta = resp === q.r;
+      }
+    } else {
+      respCorrecta = q.r === "V" ? "Verdadero" : "Falso";
+      if (resp !== undefined) {
+        tuRespuesta = resp === "V" ? "Verdadero" : "Falso";
+        esCorrecta = resp === q.r;
+      }
+    }
+    if (esCorrecta) correctas++;
+    detalles.push({ num: i+1, pregunta: q.p, tuRespuesta, respCorrecta, esCorrecta });
+  });
+
+  const total = 40;
+  const incorrectas = total - correctas;
+  const nota = Math.round((correctas / total) * 100);
+
+  mostrarResultado(nota, correctas, incorrectas, detalles);
+  enviarASheets(nota, correctas, incorrectas, detalles);
+}
+
+// =============================================
+//  PANTALLA DE RESULTADO
+// =============================================
+function mostrarResultado(nota, correctas, incorrectas, detalles) {
+  document.getElementById("pantalla-examen").style.display = "none";
+  document.getElementById("pantalla-resultado").style.display = "block";
+
+  document.getElementById("res-nota").textContent = nota + "%";
+  document.getElementById("res-nombre").textContent = nombreAlumno;
+
+  let calificacion = "Reprobado";
+  if (nota >= 90) calificacion = "Excelente";
+  else if (nota >= 70) calificacion = "Aprobado";
+  else if (nota >= 51) calificacion = "Regular";
+
+  document.getElementById("res-sub").textContent =
+    `${correctas} correctas de 40 — ${calificacion}`;
+  document.getElementById("res-correctas").textContent = correctas;
+  document.getElementById("res-incorrectas").textContent = incorrectas;
+
+  // Detalle de respuestas
+  const cont = document.getElementById("detalle-respuestas");
+  cont.innerHTML = detalles.map(d => `
+    <div class="resp-item ${d.esCorrecta ? 'ok' : 'mal'}">
+      <div class="rp-num">Pregunta ${d.num}</div>
+      <div class="rp-q">${d.pregunta}</div>
+      <div class="rp-tu ${d.esCorrecta ? 'ok' : 'mal'}">
+        Tu respuesta: ${d.tuRespuesta} ${d.esCorrecta ? '✓' : '✗'}
+      </div>
+      ${!d.esCorrecta ? `<div class="rp-correcta">Correcta: ${d.respCorrecta}</div>` : ''}
+    </div>
+  `).join("");
+}
+
+// =============================================
+//  ENVÍO A GOOGLE SHEETS
+// =============================================
+async function enviarASheets(nota, correctas, incorrectas, detalles) {
+  const box = document.getElementById("estado-envio-box");
+
+  // Si no se configuró la URL, mostrar aviso en lugar de intentar enviar
+  if (!SHEET_URL || SHEET_URL.includes("PEGA_AQUI")) {
+    box.className = "estado-envio error";
+    box.textContent = "⚠️ El profesor aún no configuró el registro automático. Entrega el PDF por WhatsApp.";
+    return;
+  }
+
+  box.className = "estado-envio enviando";
+  box.textContent = "⏳ Enviando resultado al registro del profesor...";
+
+  const detalleTxt = detalles.map(d =>
+    `P${d.num}: ${d.esCorrecta ? "✓" : "✗"} (Tu respuesta: ${d.tuRespuesta})`
+  ).join(" | ");
+
+  try {
+    await fetch(SHEET_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        nombre: nombreAlumno,
+        nota: nota + "%",
+        correctas,
+        incorrectas,
+        total: 40,
+        detalle: detalleTxt
+      })
+    });
+    box.className = "estado-envio ok";
+    box.textContent = "✓ Resultado registrado correctamente en la planilla del profesor.";
+  } catch (err) {
+    box.className = "estado-envio error";
+    box.textContent = "⚠️ No se pudo enviar al registro. Asegúrate de tener internet y entrega el PDF al profesor.";
+  }
+}
+
+// =============================================
+//  EXPORTAR PDF
+// =============================================
+function exportarPDF() {
+  window.print();
+}
+</script>
+</body>
+</html>
